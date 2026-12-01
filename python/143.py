@@ -9,30 +9,35 @@ class Solution:
         Do not return anything, modify head in-place instead.
         """
 
-        nodes = []
-        cur = head
+        def reverse_list(head):
+            prev, cur = None, head
+            while cur:
+                nxt = cur.next
+                cur.next = prev
+                prev = cur
+                cur = nxt
+            return prev
 
-        while cur != None:
-            nodes.append(cur)
+        length = 1
+        cur = head
+        while cur.next != None:
+            cur = cur.next
+            length += 1
+
+        cur = head
+        for i in range((length + 1) // 2):
             cur = cur.next
 
-        def reorderIter(left, right, cur_index, cur_node):
-            if left > right:
-                cur_node.next = None
-                return
+        reverse = reverse_list(cur)
+        list1 = head.next
+        list2 = reverse
+        cur = head
+        while list2:
+            cur.next = list2
+            list2 = list2.next
+            cur = cur.next
+            cur.next = list1
+            list1 = list1.next
+            cur = cur.next
 
-            if cur_index == left:
-                left += 1
-                next_index = right
-            else:
-                right -= 1
-                next_index = left
-
-            cur_node.next = nodes[next_index]
-            reorderIter(left, right, next_index, cur_node.next)
-
-        reorderIter(0, len(nodes) - 1, 0, head)
-
-        return head
-
-
+        cur.next = None
