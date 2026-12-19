@@ -1,5 +1,5 @@
 /**
- * Definition for a binary tree node->
+ * Definition for a binary tree node.
  * struct TreeNode {
  *     int val;
  *     TreeNode *left;
@@ -9,69 +9,35 @@
  */
 class Solution {
 public:
-    int getDist(TreeNode* root, TreeNode* target, int* memo, int cur_dist) {
-        int local_res;
+    void fillChildren(TreeNode* cur_node, int curr_dist, std::unordered_set<int>& path, std::vector<int>& res, int k) {
+        if (path.contains(cur_node->val)) curr_dist -= 2;
+        if (curr_dist == k) res.push_back(cur_node->val);
 
-        if (cur_dist != -1) {
-            memo[root->val] = cur_dist;
-            if (root->left != nullptr && memo[root->left->val] == -1) {
-                memo[root->left->val] = cur_dist + 1;
-                getDist(root->left, target, memo, -1);
-            }
-            if (root->right != nullptr && memo[root->right->val] == -1) {
-                memo[root->right->val] = cur_dist + 1;
-                getDist(root->right, target, memo, -1);
-            }
-
-            return cur_dist;
+        if (cur_node->left != nullptr) {
+            fillChildren(cur_node->left, curr_dist + 1, path, res, k);
         }
-        else if (memo[root->val] > -1) {
-            if (root->left != nullptr && memo[root->left->val] == -1) {
-                getDist(root->left, target, memo, memo[root->val] + 1);
-            }
-            if (root->right != nullptr && memo[root->right->val] == -1) {
-                getDist(root->right, target, memo, memo[root->val] + 1);
-            }
-            return memo[root->val];
-        }
-        else if(root->left != nullptr && getDist(root->left, target, memo, -1) != -1) {
-            local_res = getDist(root->left, target, memo, -1) + 1;
-            if (root-> right != nullptr) {
-                getDist(root->right, target, memo, local_res + 1);
-            }
-
-            memo[root->val] = local_res;
-            return local_res;
-        }
-        else if(root->right != nullptr && getDist(root->right, target, memo, -1) != -1) {
-            local_res = getDist(root->right, target, memo, -1) + 1;
-            if (root -> left != nullptr) {
-                getDist(root->left, target, memo, local_res + 1);
-            }
-
-            memo[root->val] = local_res;
-            return local_res;
-        }
-        else {
-            return -1;
+        if (cur_node->right != nullptr) {
+            fillChildren(cur_node->right, curr_dist + 1, path, res, k);
         }
     }
 
-    vector<int> distanceK(TreeNode* root, TreeNode* target, int k) {
-        int dist[501];
-        for(int i = 0; i < 501; i++) {
-            dist[i] = -1;
-            if (i == target->val) {
-                dist[i] = 0;
-            }
-        }
-        dist[target->val] = 0;
-        std::vector<int> res = vector<int>();
-        getDist(root, target, dist, -1);
+    bool findTarget(TreeNode* cur, TreeNode* target, std::unordered_set<int>& path) {
+        path.insert(cur->val);
+        if (target->val == cur->val) return true;
+        if (cur->left != nullptr && findTarget(cur->left, target, path)) return true;
+        if (cur->right != nullptr && findTarget(cur->right, target, path)) return true;
+        path.erase(cur->val);
 
-        for(int i = 0; i < 501; i++) {
-            if (dist[i] == k) res.push_back(i);
-        }
+        return false;
+    }
+
+    vector<int> distanceK(TreeNode* root, TreeNode* target, int k) {
+        std::unordered_set<int> path;
+        findTarget(root, target, path);
+        path.erase(root->val);
+
+        std::vector<int> res;
+        fillChildren(root, path.size(), path, res, k);
 
         return res;
     }
